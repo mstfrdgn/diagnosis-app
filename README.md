@@ -1,93 +1,137 @@
-# diagnosis-app
+# Medical Diagnosis Assistant
 
+A desktop application for Windows and macOS that turns a classification model trained in [Orange](https://orangedatamining.com/) into a ready-to-use diagnostic tool. You load a saved Orange model (`.pkcls`), the application reads the model's input variables and builds a data entry form from them, and you can then enter patient data, see the prediction with its class probabilities, and record your own evaluation. No programming knowledge is required, and everything runs locally on your computer.
 
+The application was developed as part of the bachelor's thesis *Development of a Desktop Application for Supporting Medical Diagnoses Based on Orange Models* at the University of Bremen. The version described in the thesis is **1.2.0**.
+
+> **Note:** This application is intended for research and educational use, for example in workshops. It is not a certified medical device and must not be used for clinical decision-making.
+
+## Features
+
+- **Automatic form generation** – the input fields are derived from the domain of the loaded Orange model: number fields for numeric variables and drop-down lists for categorical variables.
+- **Works with different algorithms** – models whose algorithms transform the data internally (for example one-hot encoding in Logistic Regression and Random Forest, or discretization in Naive Bayes) still produce a form with the original input variables.
+- **Configuration wizard** – group the variables into pages of the form, set value ranges for numeric variables, and edit the model description, without writing any code.
+- **Prediction with probabilities** – the predicted class is shown together with the probabilities of all classes.
+- **Physician evaluation** – optionally record your own diagnosis (from the classes of the model, plus an optional "Uncertain" option) and notes for each case.
+- **Session log** – every prediction and evaluation is written to a local CSV file and can be reviewed in the Sessions screen.
+- **Batch prediction** – predict many cases at once from a CSV or Excel file.
+- **Fully local** – no internet connection and no external server are needed. Python and the Orange library are bundled with the application.
+
+## Screenshots
+
+Screenshots of all screens can be found in [`docs/screenshots/`](docs/screenshots/).
+
+## Installation
+
+Download the installer for Windows or the zip archive for macOS from the [Releases](../../releases) page.
+
+The application is not signed with a code signing certificate, so both operating systems show a warning the first time you open it.
+
+### Windows
+
+1. Run `MedicalDiagnosisAssistant-1.2.0-setup.exe`.
+2. If Windows shows "Windows protected your PC", click **More info** and then **Run anyway**.
+3. If your antivirus program scans the file first, wait until the scan is finished. Some antivirus programs show a misleading message such as "You must be logged in as an administrator" during the scan. Close it and wait; the installer starts afterwards.
+4. Confirm the administrator prompt and follow the installation steps.
+5. Start the application from the Start menu. The first launch may take a few minutes while the bundled backend is unpacked and checked by Windows. Later launches take a few seconds.
+
+### macOS 15 (Sequoia) and later
+
+1. Unpack the zip archive and (optionally) move `diagnostic_app` to the Applications folder.
+2. Open `diagnostic_app`. macOS shows that the app was not opened. Click **Done** (do not move it to the Trash).
+3. Open **System Settings → Privacy & Security**, scroll down to the Security section, click **Open Anyway** next to the message about `diagnostic_app`, and enter your password.
+4. Open the application again and click **Open** when asked.
+
+### macOS 14 (Sonoma) and earlier
+
+Right-click (or Control-click) `diagnostic_app`, choose **Open**, and confirm with **Open**.
+
+The macOS version is built for Intel processors. On Macs with Apple Silicon it runs via Rosetta. If it does not start, run `softwareupdate --install-rosetta` in Terminal and try again.
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+1. Click **Open model (.pkcls)** and select a model, for example one of the models in [`samples/`](samples/).
+2. Follow the configuration wizard: create groups, assign the variables to them, and optionally set value ranges.
+3. Enter the patient values and click **Predict** to see the result. You can add your own diagnosis and notes afterwards.
+4. For many cases at once, use **Batch predict from CSV** with a CSV or Excel file whose columns match the model's variables.
+5. Previous predictions and batch runs are listed under **Sessions**.
+6. Preferences such as the theme, the display of probabilities, and the physician evaluation can be changed under **Settings → Preferences**. You can rename a model with the pencil icon on the home screen.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Training your own models in Orange
 
-## Add your files
+- Build a workflow such as **File → Learner (e.g. Tree) → Save Model** and save the model as a `.pkcls` file.
+- **Only classification models are supported.** If the target variable is numeric (for example *quality* in the Wine Quality dataset), Orange trains a regression model, and the prediction fails with "cannot predict continuous distributions". Place an **Edit Domain** widget between the dataset and the learner, change the type of the target variable to *Categorical*, and train the model again.
+- If the classes have technical names (for example `0` and `1`), rename them with **Edit Domain** before training (for example to `Negative` and `Positive`). The names are then shown in the results and in the physician evaluation.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Files and settings
+
+| File | Location | Purpose |
+|---|---|---|
+| `app_config.yaml` | Documents folder | Application-wide settings. Most of them can be changed in the Settings screen; technical settings (backend address, port, startup timeout, log path, timestamp format) are edited in the file and reloaded in Settings. |
+| `model_configs.json` | Documents folder | Configuration of each model (groups, value ranges, display name, description). |
+| Session logs (`*.csv`) | Documents folder | One log per model, plus one result file per batch run. |
+| Application logs | Windows: `%APPDATA%\com.diagnostic\diagnostic_app\logs`<br>macOS: `~/Library/Application Support/com.diagnostic.diagnosticApp/logs` | `app.log` and `backend.log`, for troubleshooting. Can be opened under **Settings → App logs → Open log folder**. |
+
+These files are not deleted when the application is uninstalled. If `app_config.yaml` is invalid, the application starts with default settings, shows a warning in Settings, and never overwrites the file.
+
+## Troubleshooting
+
+- If the application does not start, an error screen explains the likely cause. Click **Repair** first; it stops the backend and unpacks the application files again.
+- If this does not help, click **Copy diagnostic report** and include it when reporting the problem.
+
+## Building from source
+
+Requirements: the [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart 3.3 or later, with desktop support enabled) and Python 3.
+
+**Windows**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_all.ps1
+# optionally with a specific interpreter:
+powershell -ExecutionPolicy Bypass -File scripts\build_all.ps1 -Python C:\Python312\python.exe
+# create the installer (requires Inno Setup):
+powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
+```
+
+**macOS**
+
+```bash
+scripts/build_all.sh
+# optionally with a specific interpreter:
+PYTHON=/opt/homebrew/bin/python3.12 scripts/build_all.sh
+```
+
+The build scripts create a separate Python environment, install the packages from `backend/requirements.txt`, bundle the backend with PyInstaller, and build the Flutter application around it.
+
+For development, the backend can also be started directly with Python, and the frontend with `flutter run -d windows` or `flutter run -d macos` from the `frontend/` folder.
+
+## Project structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.informatik.uni-bremen.de/muserd/diagnosis-app.git
-git branch -M main
-git push -uf origin main
+backend/     Python backend (FastAPI): loads Orange models and computes predictions
+frontend/    Flutter desktop application: forms, configuration wizard, sessions, settings
+config/      Default application configuration (app_config.yaml)
+installer/   Inno Setup script for the Windows installer
+scripts/     Build scripts for Windows and macOS
+samples/     Example models trained on public datasets
+test_data/   Small models used for automated tests
+docs/        Implementation plan and screenshots
 ```
 
-## Integrate with your tools
+## Sample models
 
-* [Set up project integrations](https://gitlab.informatik.uni-bremen.de/muserd/diagnosis-app/-/settings/integrations)
+The [`samples/`](samples/) folder contains classification models trained in Orange on public datasets:
 
-## Collaborate with your team
+| Model | Dataset | Algorithm | Input variables | Classes |
+|---|---|---|---|---|
+| `titanic_model.pkcls` | Titanic | Decision Tree | 3 categorical | 2 |
+| `voting_model.pkcls` | Congressional Voting Records | Decision Tree | 16 categorical | 2 |
+| `zoo_model.pkcls` | Zoo | Decision Tree | 16 categorical | 7 |
+| `wine_quality_model.pkcls` | Wine Quality (red) | Decision Tree | 11 numeric | 6 |
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Limitations
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- Supports classification models created with Orange only (no regression models).
+- Does not explain predictions or the effect of missing values; all fields of the form are optional.
+- Not integrated into clinical workflows or electronic health records, and not certified as a medical device.
+- The application is not code-signed, which leads to warnings during installation.
