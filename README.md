@@ -10,9 +10,9 @@ The application was developed as part of the bachelor's thesis *Development of a
 
 This application was developed as part of a bachelor's thesis in Computer Science at the University of Bremen.
 
-- **Author:** <adın soyadın>
-- **First supervisor:** Dr. Thomas Barkowsky
-- **Second supervisor:** Prof. Dr. Peter Haddawy
+- **Author:** Mustafa Erdogan
+- **First supervisor:** Prof. Dr. Peter Haddawy
+- **Second supervisor:** Dr. Thomas Barkowsky
 - **Submission:** December 2026
 
 ## Features
