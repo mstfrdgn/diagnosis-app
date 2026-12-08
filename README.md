@@ -6,6 +6,15 @@ The application was developed as part of the bachelor's thesis *Development of a
 
 > **Note:** This application is intended for research and educational use, for example in workshops. It is not a certified medical device and must not be used for clinical decision-making.
 
+## Academic background
+
+This application was developed as part of a bachelor's thesis in Computer Science at the University of Bremen.
+
+- **Author:** <adın soyadın>
+- **First supervisor:** Dr. Thomas Barkowsky
+- **Second supervisor:** Prof. Dr. Peter Haddawy
+- **Submission:** December 2026
+
 ## Features
 
 - **Automatic form generation** – the input fields are derived from the domain of the loaded Orange model: number fields for numeric variables and drop-down lists for categorical variables.
