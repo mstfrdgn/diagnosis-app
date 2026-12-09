@@ -137,6 +137,12 @@ The [`samples/`](samples/) folder contains classification models trained in Oran
 | `voting_model.pkcls` | Congressional Voting Records | Decision Tree | 16 categorical | 2 |
 | `zoo_model.pkcls` | Zoo | Decision Tree | 16 categorical | 7 |
 | `wine_quality_model.pkcls` | Wine Quality (red) | Decision Tree | 11 numeric | 6 |
+| `dengue_decision_tree.pkcls` | Dengue (simulated) | Decision Tree | 8 categorical, 9 numeric | 2 |
+| `dengue_logistic_regression.pkcls` | Dengue (simulated) | Logistic Regression | 8 categorical, 9 numeric | 2 |
+| `dengue_random_forest.pkcls` | Dengue (simulated) | Random Forest | 8 categorical, 9 numeric | 2 |
+| `dengue_naive_bayes.pkcls` | Dengue (simulated) | Naive Bayes | 8 categorical, 9 numeric | 2 |
+
+The dengue dataset (`Dengue_data.xlsx`) is a simulated dataset generated on the basis of the data of Sa-ngamuang et al. (2018) and was provided by Prof. Dr. Peter Haddawy.
 
 ## Limitations
 
