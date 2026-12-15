@@ -133,7 +133,41 @@ void main() {
 
     expect(find.text('View Sessions'), findsOneWidget);
     expect(find.text('Reconfigure'), findsOneWidget);
-    expect(find.text('Start Diagnosis'), findsOneWidget);
+    expect(find.text('Start Prediction'), findsOneWidget);
+  });
+
+  testWidgets('one group reads "1 group" on the card and in the dialog',
+      (tester) async {
+    await pumpHome(tester, buildTestRouter(), configuration: configuration);
+
+    expect(find.text('1 group configured'), findsOneWidget);
+    expect(find.text('1 groups configured'), findsNothing);
+
+    await tester.tap(recentTile);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('already configured (1 group)'), findsOneWidget);
+  });
+
+  testWidgets('several groups read "N groups" on the card and in the dialog',
+      (tester) async {
+    await pumpHome(
+      tester,
+      buildTestRouter(),
+      configuration: const ModelConfiguration(
+        groups: ['Vitals', 'Labs'],
+        variableGroups: {'temperature': 'Vitals'},
+        variableRanges: {},
+      ),
+    );
+
+    expect(find.text('2 groups configured'), findsOneWidget);
+
+    await tester.tap(recentTile);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('already configured (2 groups)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('View Sessions goes to /sessions with the model path',

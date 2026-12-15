@@ -13,6 +13,7 @@ import '../models/orange_variable.dart';
 import 'api_service.dart';
 import 'batch_run_log.dart';
 import 'csv_service.dart';
+import 'decimal_comma.dart';
 
 /// Thrown when the chosen file does not carry a column for every feature the
 /// model needs, so no rows are sent to `/predict` at all.
@@ -40,6 +41,18 @@ class BatchFileException implements Exception {
   final String message;
   @override
   String toString() => message;
+}
+
+/// The rows of an input file — header first — plus what is needed to
+/// interpret their cells.
+class TableData {
+  const TableData(this.rows, {this.semicolonCsv = false});
+
+  final List<List<dynamic>> rows;
+
+  /// True for a CSV read with `;` as the delimiter, whose numeric cells may
+  /// use a decimal comma; see [normalizeDecimalComma].
+  final bool semicolonCsv;
 }
 
 /// Outcome of a completed batch run.
@@ -88,7 +101,8 @@ class BatchPredictionService {
     String? modelDisplayName,
     void Function(int done, int total)? onProgress,
   }) async {
-    final rows = await readRows(inputPath);
+    final table = await readTable(inputPath);
+    final rows = table.rows;
     if (rows.isEmpty) throw const BatchFileException('That file is empty.');
 
     final header = rows.first.map((cell) => cell.toString().trim()).toList();
@@ -108,6 +122,12 @@ class BatchPredictionService {
       for (var i = 0; i < header.length; i++) header[i]: i,
     };
     final featureNames = requiredColumns(domain);
+    final numericNames = {
+      for (final feature in domain.features)
+        if (feature.type == VariableType.continuous ||
+            feature.type == VariableType.time)
+          feature.name,
+    };
 
     final predictions = <String>[];
     final probabilities = <Map<String, double>>[];
@@ -115,7 +135,11 @@ class BatchPredictionService {
     for (final row in dataRows) {
       final values = <String, dynamic>{};
       for (final name in featureNames) {
-        final cell = _cell(row, columnIndex[name]!);
+        var cell = _cell(row, columnIndex[name]!);
+        // Only numeric values: categories must match the model as written.
+        if (numericNames.contains(name)) {
+          cell = normalizeDecimalComma(cell, semicolonCsv: table.semicolonCsv);
+        }
         // An empty cell is a missing value; the backend treats an absent key
         // as unknown and lets Orange impute it.
         if (cell.isNotEmpty) values[name] = cell;
@@ -271,9 +295,20 @@ class BatchPredictionService {
   /// from the file extension. Everything downstream (column matching,
   /// prediction, output) works on these rows and never learns which format
   /// they came from.
-  static Future<List<List<dynamic>>> readRows(String path) async {
-    if (isSpreadsheet(path)) return _readXlsx(path);
-    return _parseCsv(await _readCsvText(path));
+  static Future<List<List<dynamic>>> readRows(String path) async =>
+      (await readTable(path)).rows;
+
+  /// Like [readRows], but also says whether the file is a CSV read with `;`
+  /// as the delimiter, so callers can accept decimal commas in its numeric
+  /// cells.
+  static Future<TableData> readTable(String path) async {
+    if (isSpreadsheet(path)) return TableData(await _readXlsx(path));
+    final content = await _readCsvText(path);
+    final delimiter = _detectDelimiter(content);
+    return TableData(
+      _parseCsv(content, delimiter),
+      semicolonCsv: delimiter == ';',
+    );
   }
 
   /// Reads the first sheet of an `.xlsx` workbook. Cell values are flattened
@@ -388,9 +423,9 @@ class BatchPredictionService {
     return content;
   }
 
-  static List<List<dynamic>> _parseCsv(String content) {
+  static List<List<dynamic>> _parseCsv(String content, String delimiter) {
     return CsvToListConverter(
-      fieldDelimiter: _detectDelimiter(content),
+      fieldDelimiter: delimiter,
       eol: '\n',
       shouldParseNumbers: false,
     ).convert(content.replaceAll('\r\n', '\n'));

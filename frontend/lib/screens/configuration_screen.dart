@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
@@ -7,7 +8,9 @@ import '../models/model_configuration.dart';
 import '../models/model_description.dart';
 import '../models/model_domain.dart';
 import '../models/orange_variable.dart';
+import '../services/batch_prediction_service.dart';
 import '../services/model_config_notifier.dart';
+import '../services/range_fill.dart';
 import '../theme/app_theme.dart';
 import 'input_screen.dart';
 
@@ -207,6 +210,83 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
   }
 
   // ── step 3: ranges ─────────────────────────────────────────────────────
+
+  /// Fills the min/max fields from a data file (typically the dataset the
+  /// model was trained on), read with the same reader as batch prediction.
+  /// Existing values are overwritten; nothing changes if the file cannot be
+  /// read or no column matches.
+  Future<void> _fillFromDataFile() async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['csv', 'xlsx'],
+      dialogTitle: 'Select the data file the model was trained on',
+    );
+    final path = picked?.files.single.path;
+    if (path == null || !mounted) return;
+
+    final TableData table;
+    try {
+      table = await BatchPredictionService.readTable(path);
+    } catch (e) {
+      if (!mounted) return;
+      await _showFillMessage('Could not read the file', e.toString());
+      return;
+    }
+    if (!mounted) return;
+
+    final variables = _continuousVariables;
+    final result = computeRangesFromRows(
+      table.rows,
+      [for (final variable in variables) variable.name],
+      semicolonCsv: table.semicolonCsv,
+    );
+    if (result.noMatchingColumns) {
+      await _showFillMessage(
+        'No ranges filled',
+        'No matching columns found. Make sure the file is the dataset the '
+            'model was trained on.',
+      );
+      return;
+    }
+
+    setState(() {
+      for (final entry in result.ranges.entries) {
+        _minControllers[entry.key]!.text = _formatNumber(entry.value.min);
+        _maxControllers[entry.key]!.text = _formatNumber(entry.value.max);
+      }
+    });
+
+    final summary = 'Ranges filled for ${result.ranges.length} of '
+        '${variables.length} numeric variables.';
+    if (result.noColumn.isEmpty && result.noValues.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(summary)));
+      return;
+    }
+    await _showFillMessage('Ranges partly filled', [
+      summary,
+      if (result.noColumn.isNotEmpty)
+        'No matching column: ${result.noColumn.join(', ')}',
+      if (result.noValues.isNotEmpty)
+        'No numeric values: ${result.noValues.join(', ')}',
+    ].join('\n\n'));
+  }
+
+  Future<void> _showFillMessage(String title, String message) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: SizedBox(width: 420, child: Text(message)),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   double? _parsed(TextEditingController controller) =>
       double.tryParse(controller.text.trim());
@@ -581,6 +661,17 @@ class _ConfigurationScreenState extends State<ConfigurationScreen> {
             title: 'Continuous variables',
             subtitle: 'Detected automatically from the Orange domain.',
             trailing: _CountBadge(count: variables.length),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: OutlinedButton.icon(
+                onPressed: _fillFromDataFile,
+                icon: const Icon(Icons.upload_file_outlined, size: 20),
+                label: const Text('Fill from data file'),
+              ),
+            ),
           ),
           for (final variable in variables)
             Padding(

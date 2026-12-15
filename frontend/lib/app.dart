@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'config/app_config_notifier.dart';
 import 'screens/configuration_screen.dart';
+import 'screens/help_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/input_screen.dart';
 import 'screens/result_screen.dart';
@@ -65,6 +66,11 @@ GoRouter buildRouter(BackendNotifier notifier) {
             SessionsScreen(initialArgs: state.extra as SessionsScreenArgs?),
       ),
       GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+      GoRoute(
+        path: '/help',
+        builder: (_, state) =>
+            HelpScreen(initialSection: state.extra as HelpSection?),
+      ),
     ],
   );
 }

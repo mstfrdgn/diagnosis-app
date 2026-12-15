@@ -361,7 +361,7 @@ class _TableHeader extends StatelessWidget {
           ),
           Expanded(
             flex: _doctorFlex,
-            child: Text('Doctor diagnosis', style: style),
+            child: Text('Expert diagnosis', style: style),
           ),
           Expanded(flex: _notesFlex, child: Text('Notes', style: style)),
           const SizedBox(width: _chevronWidth),
@@ -829,7 +829,7 @@ class _BatchPredictionTable extends StatelessWidget {
                 flex: _confidenceFlex,
                 child: Text(confidence, style: style ?? numbers),
               ),
-              // Doctor diagnosis and notes are filled in later, in the file.
+              // Expert diagnosis and notes are filled in later, in the file.
               const Spacer(flex: _doctorFlex + _notesFlex),
               const SizedBox(width: _chevronWidth),
             ],

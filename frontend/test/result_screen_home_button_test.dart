@@ -13,8 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-/// The result screen's other exits (the back arrow, the "New patient" button
-/// at the bottom) pop to the input screen and keep the current model loaded.
+/// The result screen's other exits (the back arrow, the "New case" and "Edit
+/// this case" buttons at the bottom) pop to the input screen and keep the current model loaded.
 /// The Home button is the only way back to pick a different model, so what is
 /// worth pinning down is that it reaches /home and does not simply uncover
 /// the input screen underneath.
@@ -93,7 +93,13 @@ void main() {
 
   /// Pumps the app at /input, then pushes /result — leaving the input screen
   /// underneath, which is what makes "did Home clear the stack?" meaningful.
-  Future<void> pumpResultScreen(WidgetTester tester, GoRouter router) async {
+  ///
+  /// Returns the pushed route's result, which tells the input screen whether
+  /// to clear the form.
+  Future<Future<ResultExit?>> pumpResultScreen(
+    WidgetTester tester,
+    GoRouter router,
+  ) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -114,8 +120,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    router.push('/result');
+    final exit = router.push<ResultExit>('/result');
     await tester.pumpAndSettle();
+    return exit;
   }
 
   // Found by icon rather than by label: TextButton.icon does not put a
@@ -123,9 +130,8 @@ void main() {
   final homeButton = find.byIcon(Icons.home_outlined);
   final sessionsButton = find.byIcon(Icons.history_outlined);
 
-  // The only "New patient" left is the one at the bottom of the body; the
-  // AppBar action that used to sit beside Home is now Sessions.
-  final newPatientButton = find.text('New patient');
+  final newCaseButton = find.text('New case');
+  final editCaseButton = find.text('Edit this case');
 
   testWidgets('the Home button navigates to the home screen', (tester) async {
     final router = buildTestRouter();
@@ -156,16 +162,35 @@ void main() {
     expect(find.text('INPUT SCREEN'), findsNothing);
   });
 
-  testWidgets('New patient still pops to the input screen', (tester) async {
+  testWidgets('New case pops to the input screen asking for an empty form',
+      (tester) async {
     final router = buildTestRouter();
-    await pumpResultScreen(tester, router);
+    final exit = await pumpResultScreen(tester, router);
 
-    expect(newPatientButton, findsOneWidget);
-    await tester.tap(newPatientButton);
+    expect(newCaseButton, findsOneWidget);
+    await tester.tap(newCaseButton);
     await tester.pumpAndSettle();
 
     expect(find.text('INPUT SCREEN'), findsOneWidget);
     expect(find.text('HOME SCREEN'), findsNothing);
+    expect(await exit, ResultExit.newCase);
+  });
+
+  testWidgets('Edit this case pops to the input screen keeping the values',
+      (tester) async {
+    final router = buildTestRouter();
+    final exit = await pumpResultScreen(tester, router);
+
+    expect(editCaseButton, findsOneWidget);
+    expect(
+      find.byTooltip('Return to the form with the current values'),
+      findsOneWidget,
+    );
+    await tester.tap(editCaseButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('INPUT SCREEN'), findsOneWidget);
+    expect(await exit, ResultExit.editCase);
   });
 
   testWidgets('the Sessions button opens the session log', (tester) async {
@@ -196,7 +221,7 @@ void main() {
     expect(find.text('Prediction result'), findsOneWidget);
   });
 
-  testWidgets('the old New patient AppBar action is gone', (tester) async {
+  testWidgets('the old New case AppBar action is gone', (tester) async {
     final router = buildTestRouter();
     await pumpResultScreen(tester, router);
 

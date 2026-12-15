@@ -1,8 +1,8 @@
 # Medical Diagnosis Assistant
 
-A desktop application for Windows and macOS that turns a classification model trained in [Orange](https://orangedatamining.com/) into a ready-to-use diagnostic tool. You load a saved Orange model (`.pkcls`), the application reads the model's input variables and builds a data entry form from them, and you can then enter patient data, see the prediction with its class probabilities, and record your own evaluation. No programming knowledge is required, and everything runs locally on your computer.
+A desktop application for Windows and macOS that turns a classification model trained in [Orange](https://orangedatamining.com/) into a ready-to-use diagnostic tool. You load a saved Orange model (`.pkcls`), the application reads the model's input variables and builds a data entry form from them, and you can then enter case data, see the prediction with its class probabilities, and record your own evaluation. No programming knowledge is required, and everything runs locally on your computer.
 
-The application was developed as part of the bachelor's thesis *Development of a Desktop Application for Supporting Medical Diagnoses Based on Orange Models* at the University of Bremen. The version described in the thesis is **1.2.0**.
+The application was developed as part of the bachelor's thesis *Development of a Desktop Application for Supporting Medical Diagnoses Based on Orange Models* at the University of Bremen. The version described in the thesis is **1.3.0**.
 
 > **Note:** This application is intended for research and educational use, for example in workshops. It is not a certified medical device and must not be used for clinical decision-making.
 
@@ -17,11 +17,13 @@ The application was developed as part of the bachelor's thesis *Development of a
 
 - **Automatic form generation** – the input fields are derived from the domain of the loaded Orange model: number fields for numeric variables and drop-down lists for categorical variables.
 - **Works with different algorithms** – models whose algorithms transform the data internally (for example one-hot encoding in Logistic Regression and Random Forest, or discretization in Naive Bayes) still produce a form with the original input variables.
-- **Configuration wizard** – group the variables into pages of the form, set value ranges for numeric variables, and edit the model description, without writing any code.
+- **Configuration wizard** – group the variables into pages of the form, set value ranges for numeric variables (by hand or filled from a data file), and edit the model description, without writing any code.
 - **Prediction with probabilities** – the predicted class is shown together with the probabilities of all classes.
-- **Physician evaluation** – optionally record your own diagnosis (from the classes of the model, plus an optional "Uncertain" option) and notes for each case.
+- **New case / Edit this case** – after a prediction, start over with an empty form or return to the form with the current values.
+- **Expert evaluation** – optionally record your own diagnosis (from the classes of the model, plus an optional "Uncertain" option) and notes for each case.
 - **Session log** – every prediction and evaluation is written to a local CSV file and can be reviewed in the Sessions screen.
 - **Batch prediction** – predict many cases at once from a CSV or Excel file.
+- **Built-in help** – a help page (the **?** icon on the home screen) covers getting started, training models in Orange, the batch file format, value ranges, logs, and troubleshooting.
 - **Fully local** – no internet connection and no external server are needed. Python and the Orange library are bundled with the application.
 
 ## Screenshots
@@ -36,7 +38,7 @@ The application is not signed with a code signing certificate, so both operating
 
 ### Windows
 
-1. Run `MedicalDiagnosisAssistant-1.2.0-setup.exe`.
+1. Run `MedicalDiagnosisAssistant-1.3.0-setup.exe`.
 2. If Windows shows "Windows protected your PC", click **More info** and then **Run anyway**.
 3. If your antivirus program scans the file first, wait until the scan is finished. Some antivirus programs show a misleading message such as "You must be logged in as an administrator" during the scan. Close it and wait; the installer starts afterwards.
 4. Confirm the administrator prompt and follow the installation steps.
@@ -58,17 +60,20 @@ The macOS version is built for Intel processors. On Macs with Apple Silicon it r
 ## Getting started
 
 1. Click **Open model (.pkcls)** and select a model, for example one of the models in [`samples/`](samples/).
-2. Follow the configuration wizard: create groups, assign the variables to them, and optionally set value ranges.
-3. Enter the patient values and click **Predict** to see the result. You can add your own diagnosis and notes afterwards.
-4. For many cases at once, use **Batch predict from CSV** with a CSV or Excel file whose columns match the model's variables.
-5. Previous predictions and batch runs are listed under **Sessions**.
-6. Preferences such as the theme, the display of probabilities, and the physician evaluation can be changed under **Settings → Preferences**. You can rename a model with the pencil icon on the home screen.
+2. Follow the configuration wizard: create groups, assign the variables to them, and optionally set value ranges, by hand or with **Fill from data file** (the minimum and maximum of each numeric column, rounded outwards to two decimals).
+3. Enter the case values and click **Predict** to see the result. You can add an expert evaluation (your own diagnosis and notes) afterwards.
+4. Click **New case** for an empty form, or **Edit this case** to return to the form with the current values.
+5. For many cases at once, use **Batch predict from CSV** with a CSV or Excel file whose columns match the model's variables. The **?** icon next to it explains the file format.
+6. Previous predictions and batch runs are listed under **Sessions**.
+7. Preferences such as the theme, the display of probabilities, and the expert evaluation can be changed under **Settings → Preferences**. You can rename a model with the pencil icon on the home screen.
+8. The **?** icon on the home screen opens the help page.
 
 ## Training your own models in Orange
 
 - Build a workflow such as **File → Learner (e.g. Tree) → Save Model** and save the model as a `.pkcls` file.
+- Data from the **Datasets** widget can be saved as CSV or Excel with the **Save Data** widget, for batch prediction and for filling value ranges from a file.
 - **Only classification models are supported.** If the target variable is numeric (for example *quality* in the Wine Quality dataset), Orange trains a regression model, and the prediction fails with "cannot predict continuous distributions". Place an **Edit Domain** widget between the dataset and the learner, change the type of the target variable to *Categorical*, and train the model again.
-- If the classes have technical names (for example `0` and `1`), rename them with **Edit Domain** before training (for example to `Negative` and `Positive`). The names are then shown in the results and in the physician evaluation.
+- If the classes have technical names (for example `0` and `1`), rename them with **Edit Domain** before training (for example to `Negative` and `Positive`). The names are then shown in the results and in the expert evaluation.
 
 ## Files and settings
 

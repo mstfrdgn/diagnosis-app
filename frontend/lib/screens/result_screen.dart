@@ -13,6 +13,17 @@ import '../widgets/evaluation_dialog.dart';
 import '../widgets/result_display.dart';
 import 'sessions_screen.dart';
 
+/// How the user left the [ResultScreen] back to the input form; the form
+/// pops with it as the route result. A `null` result (the back arrow) is
+/// treated like [editCase].
+enum ResultExit {
+  /// Start over with an empty form.
+  newCase,
+
+  /// Return to the form with the current values.
+  editCase,
+}
+
 /// Data passed via `extra` when navigating to [ResultScreen].
 class ResultScreenArgs {
   const ResultScreenArgs({
@@ -75,7 +86,7 @@ class _ResultScreenState extends State<ResultScreen> {
     if (config.evaluationDialogEnabled &&
         config.evaluationDialogAutoOpenAfterResult) {
       // Ask first: declining skips the form and logs the session with no
-      // doctor diagnosis rather than making the user dismiss an empty dialog.
+      // expert diagnosis rather than making the user dismiss an empty dialog.
       final wanted = await EvaluationDialog.confirm(context);
       if (!mounted) return;
       if (wanted) {
@@ -123,7 +134,8 @@ class _ResultScreenState extends State<ResultScreen> {
         title: const Text('Prediction result'),
         actions: [
           // Every other way out of this screen — the back arrow and the
-          // "New patient" button below — pops to the input screen, which keeps
+          // "New case" / "Edit this case" buttons below — pops to the input
+          // screen, which keeps
           // the current model loaded. This is the way back to pick a different
           // one.
           //
@@ -183,9 +195,18 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
-                    onPressed: () => context.pop(),
-                    icon: const Icon(Icons.arrow_back, size: 20),
-                    label: const Text('New patient'),
+                    onPressed: () => context.pop(ResultExit.newCase),
+                    icon: const Icon(Icons.add, size: 20),
+                    label: const Text('New case'),
+                  ),
+                  const SizedBox(height: 10),
+                  Tooltip(
+                    message: 'Return to the form with the current values',
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.pop(ResultExit.editCase),
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      label: const Text('Edit this case'),
+                    ),
                   ),
                 ],
               ),
@@ -225,7 +246,7 @@ class _EvaluationSummary extends StatelessWidget {
                 Icon(Icons.assignment_turned_in_outlined,
                     size: 18, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 8),
-                Text('Doctor’s evaluation',
+                Text('Expert evaluation',
                     style: theme.textTheme.titleSmall),
               ],
             ),

@@ -75,7 +75,7 @@ class EvaluationDialog extends StatefulWidget {
             child: Icon(Icons.help_outline,
                 size: 22, color: theme.colorScheme.primary),
           ),
-          title: const Text('Would you like to add a doctor evaluation?'),
+          title: const Text('Would you like to add an expert evaluation?'),
           contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           content: SizedBox(
             width: 420,
@@ -184,7 +184,7 @@ class _EvaluationDialogState extends State<EvaluationDialog> {
           // Class names come from the model and can be long.
           isExpanded: true,
           decoration: const InputDecoration(
-            labelText: 'Doctor diagnosis',
+            labelText: 'Expert diagnosis',
             prefixIcon: Icon(Icons.medical_information_outlined, size: 20),
           ),
           items: [

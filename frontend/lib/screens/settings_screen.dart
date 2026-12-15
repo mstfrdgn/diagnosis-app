@@ -556,13 +556,13 @@ class _Preferences extends StatelessWidget {
               : 'percent',
           onChanged: (value) => onChanged(Preference.probabilityFormat, value),
         ),
-        const _PreferenceGroup('Physician evaluation'),
+        const _PreferenceGroup('Expert evaluation'),
         _PreferenceSwitch(
           title: 'Evaluation dialog',
           // Off in a hand-edited file, this would leave the switch without
           // any effect.
           subtitle: config.evaluationDialogAutoOpenAfterResult
-              ? 'Ask for a diagnosis and notes after each result.'
+              ? 'Ask for an expert diagnosis and notes after each result.'
               : 'Not shown at present: auto_open_after_result is off in the '
                   'configuration file.',
           value: config.evaluationDialogEnabled,

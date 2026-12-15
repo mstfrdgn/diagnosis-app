@@ -170,6 +170,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
+            onPressed: () => context.push('/help'),
+            icon: const Icon(Icons.help_outline),
+            tooltip: 'Help',
+          ),
+          IconButton(
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_outlined),
             tooltip: 'Settings',
@@ -335,7 +340,7 @@ class _Hero extends StatelessWidget {
                   ),
                   const SizedBox(height: 26),
                   Text(
-                    'Start a diagnostic session',
+                    'Start a new session',
                     style: theme.textTheme.displaySmall,
                   ),
                   const SizedBox(height: 14),
@@ -592,7 +597,7 @@ class _RecentModelActionDialog extends StatelessWidget {
         child: Text(
           'This model is already configured '
           '($groups ${groups == 1 ? 'group' : 'groups'}). Start entering '
-          'patient data, change the setup first, or look over the sessions '
+          'case data, change the setup first, or look over the sessions '
           'already recorded for it?',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -619,7 +624,7 @@ class _RecentModelActionDialog extends StatelessWidget {
           onPressed: () =>
               Navigator.of(context).pop(_RecentModelAction.startDiagnosis),
           icon: const Icon(Icons.play_arrow, size: 20),
-          label: const Text('Start Diagnosis'),
+          label: const Text('Start Prediction'),
         ),
       ],
     );
@@ -872,7 +877,7 @@ class _RecentModelTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis),
           Text(
             configured
-                ? '${entry.configuration!.groups.length} groups configured'
+                ? _groupsConfigured(entry.configuration!.groups.length)
                 : 'Not configured yet',
             style: subtitleStyle,
             overflow: TextOverflow.ellipsis,
@@ -919,3 +924,7 @@ String _formatDateTime(DateTime time) {
   return '${time.day} ${months[time.month - 1]} ${time.year}, '
       '${two(time.hour)}:${two(time.minute)}';
 }
+
+/// "1 group configured", "3 groups configured".
+String _groupsConfigured(int count) =>
+    '$count ${count == 1 ? 'group' : 'groups'} configured';

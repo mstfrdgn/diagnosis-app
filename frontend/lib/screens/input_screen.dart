@@ -15,6 +15,7 @@ import '../services/batch_prediction_service.dart';
 import '../services/model_config_notifier.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dynamic_form.dart';
+import 'help_screen.dart';
 import 'result_screen.dart';
 import 'sessions_screen.dart';
 
@@ -59,7 +60,9 @@ class InputScreen extends StatefulWidget {
 }
 
 class _InputScreenState extends State<InputScreen> {
-  final _formKey = GlobalKey<FormState>();
+  /// Replaced (not reset) for a new case: a fresh key rebuilds every field,
+  /// so none of them keeps showing the previous case's text.
+  var _formKey = GlobalKey<FormState>();
   final _values = ValueNotifier<Map<String, dynamic>>({});
 
   ModelDomain? _domain;
@@ -168,7 +171,7 @@ class _InputScreenState extends State<InputScreen> {
     final domain = _domain;
     if (result == null || domain == null || !mounted) return;
 
-    await context.push(
+    final exit = await context.push<ResultExit>(
       '/result',
       extra: ResultScreenArgs(
         domain: domain,
@@ -178,9 +181,15 @@ class _InputScreenState extends State<InputScreen> {
       ),
     );
     if (!mounted) return;
-    _formKey.currentState?.reset();
-    _values.value = {};
-    setState(() => _groupIndex = 0);
+    setState(() {
+      _groupIndex = 0;
+      // "Edit this case" and the back arrow keep the values, both in the
+      // fields and in what the next prediction sends.
+      if (exit == ResultExit.newCase) {
+        _formKey = GlobalKey<FormState>();
+        _values.value = {};
+      }
+    });
   }
 
   // ── batch prediction ─────────────────────────────────────────────────────
@@ -284,7 +293,7 @@ class _InputScreenState extends State<InputScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(hasGroups ? groups[_groupIndex].heading : 'Patient data'),
+              Text(hasGroups ? groups[_groupIndex].heading : 'Case data'),
               if (hasGroups) ...[
                 const SizedBox(height: 2),
                 Text(
@@ -304,6 +313,12 @@ class _InputScreenState extends State<InputScreen> {
                 onPressed: _predicting ? null : _batchPredict,
                 icon: const Icon(Icons.upload_file_outlined, size: 20),
                 label: const Text('Batch predict from CSV'),
+              ),
+              IconButton(
+                onPressed: () =>
+                    context.push('/help', extra: HelpSection.batchFile),
+                icon: const Icon(Icons.help_outline, size: 20),
+                tooltip: 'Batch file format',
               ),
               const SizedBox(width: 4),
               TextButton.icon(
