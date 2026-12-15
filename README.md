@@ -8,8 +8,6 @@ The application was developed as part of the bachelor's thesis *Development of a
 
 ## Academic background
 
-This application was developed as part of a bachelor's thesis in Computer Science at the University of Bremen.
-
 - **Author:** Mustafa Erdogan
 - **First supervisor:** Prof. Dr. Peter Haddawy
 - **Second supervisor:** Dr. Thomas Barkowsky
@@ -150,3 +148,19 @@ The dengue dataset (`Dengue_data.xlsx`) is a simulated dataset generated on the 
 - Does not explain predictions or the effect of missing values; all fields of the form are optional.
 - Not integrated into clinical workflows or electronic health records, and not certified as a medical device.
 - The application is not code-signed, which leads to warnings during installation.
+
+## License
+
+Copyright (C) 2026 Mustafa Erdogan
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See the [LICENSE](LICENSE) file for the full text.
+
+### Third-party software
+
+The Windows installer and the macOS application bundle the following software:
+
+- Orange3 (GPL-3.0-or-later), Bioinformatics Laboratory, University of Ljubljana
+- Python and its libraries, including FastAPI (MIT) and scikit-learn (BSD-3-Clause)
+- Flutter (BSD-3-Clause)
+
+Their source code is available from the respective projects.
