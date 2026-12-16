@@ -101,7 +101,7 @@ Requirements: the [Flutter SDK](https://docs.flutter.dev/get-started/install) (D
 powershell -ExecutionPolicy Bypass -File scripts\build_all.ps1
 # optionally with a specific interpreter:
 powershell -ExecutionPolicy Bypass -File scripts\build_all.ps1 -Python C:\Python312\python.exe
-# create the installer (requires Inno Setup):
+# create the installer (requires Inno Setup 6.3 or later):
 powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
 ```
 
@@ -125,14 +125,14 @@ frontend/    Flutter desktop application: forms, configuration wizard, sessions,
 config/      Default application configuration (app_config.yaml)
 installer/   Inno Setup script for the Windows installer
 scripts/     Build scripts for Windows and macOS
-samples/     Example models trained on public datasets
+samples/     Example models trained on public datasets and on a simulated dengue dataset
 test_data/   Small models used for automated tests
-docs/        Implementation plan and screenshots
+docs/        Implementation plan, installation guide, and screenshots
 ```
 
 ## Sample models
 
-The [`samples/`](samples/) folder contains classification models trained in Orange on public datasets:
+The [`samples/`](samples/) folder contains classification models trained in Orange on public datasets and on a simulated dengue dataset:
 
 | Model | Dataset | Algorithm | Input variables | Classes |
 |---|---|---|---|---|
@@ -145,7 +145,7 @@ The [`samples/`](samples/) folder contains classification models trained in Oran
 | `dengue_random_forest_withedit.pkcls` | Dengue (simulated) | Random Forest | 8 categorical, 9 numeric | 2 |
 | `dengue_naive_bayes.pkcls` | Dengue (simulated) | Naive Bayes | 8 categorical, 9 numeric | 2 |
 
-The dengue dataset (`Dengue_data.xlsx`) is a simulated dataset generated on the basis of the data of Sa-ngamuang et al. (2018) and was provided by Prof. Dr. Peter Haddawy.
+The dengue dataset (`Dengue_data.xlsx`) is a simulated dataset generated on the basis of the data of Sa-ngamuang et al. (2018) and was provided by Prof. Dr. Peter Haddawy. The dengue models are shared with his permission. The dataset itself is not included.
 
 ## Limitations
 
@@ -153,6 +153,7 @@ The dengue dataset (`Dengue_data.xlsx`) is a simulated dataset generated on the 
 - Does not explain predictions or the effect of missing values; all fields of the form are optional.
 - Not integrated into clinical workflows or electronic health records, and not certified as a medical device.
 - The application is not code-signed, which leads to warnings during installation.
+- Only open model files from trusted sources. .pkcls files are Python pickle files, and loading a file from an unknown source can run code on your computer.
 
 ## License
 
